@@ -36,8 +36,13 @@ function escapeHtml(value) {
         .replace(/'/g, "&#039;");
 }
 
+const API_BASE =
+    window.location.protocol === "capacitor:"
+        ? "https://money-automation.onrender.com"
+        : "";
+
 async function api(url, options = {}) {
-    const response = await fetch(url, options);
+    const response = await fetch(API_BASE + url, options);
     const data = await response.json();
 
     if (!response.ok) {
