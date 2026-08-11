@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#111111">
+
+    <title>أموالي</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<main class="app">
+
+    <!-- =========================
+         TOPBAR
+    ========================== -->
+
+    <header class="topbar">
+
+        <div>
+            <h1>أموالي</h1>
+
+            <p>
+                إدارة أموالك الشخصية
+            </p>
+        </div>
+
+
+        <div class="top-actions">
+
+            <button
+                type="button"
+                class="history-btn"
+                onclick="openHistory()"
+            >
+                السجل
+            </button>
+
+
+            <button
+                type="button"
+                class="settings-btn"
+                onclick="openSettings()"
+            >
+                ⚙
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- =========================
+         CURRENT MONTH BALANCE
+    ========================== -->
+
+    <section class="balance-card">
+
+        <span>
+            الرصيد الحالي لهذا الشهر
+        </span>
+
+        <strong id="balance">
+            0
+        </strong>
+
+        <small>
+            ل.س
+        </small>
+
+    </section>
+
+
+    <!-- =========================
+         CURRENT MONTH
+    ========================== -->
+
+    <div class="current-month-label">
+
+        <span>
+            الشهر الحالي
+        </span>
+
+        <strong id="currentMonthLabel">
+            —
+        </strong>
+
+    </div>
+
+
+    <!-- =========================
+         MONTH STATS
+    ========================== -->
+
+    <section class="stats">
+
+        <div class="stat income">
+
+            <span>
+                دخل الشهر
+            </span>
+
+            <strong id="income">
+                0
+            </strong>
+
+        </div>
+
+
+        <div class="stat expense">
+
+            <span>
+                مصروف الشهر
+            </span>
+
+            <strong id="expenses">
+                0
+            </strong>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         REMAINING THIS MONTH
+    ========================== -->
+
+    <section class="remaining-card">
+
+        <div>
+
+            <span>
+                المتبقي الكّلي
+            </span>
+
+            <small>
+                الدخل − المصروف
+            </small>
+
+        </div>
+
+
+        <strong id="remaining">
+            0
+        </strong>
+
+    </section>
+
+
+    <!-- =========================
+         ACTIONS
+    ========================== -->
+
+    <section class="actions">
+
+        <button
+            type="button"
+            class="action income-btn"
+            onclick="openModal('income')"
+        >
+
+            <span>
+                ＋
+            </span>
+
+            إضافة دخل
+
+        </button>
+
+
+        <button
+            type="button"
+            class="action expense-btn"
+            onclick="openModal('expense')"
+        >
+
+            <span>
+                −
+            </span>
+
+            إضافة مصروف
+
+        </button>
+
+    </section>
+
+
+    <!-- =========================
+         CURRENT MONTH TRANSACTIONS
+    ========================== -->
+
+    <section class="transactions">
+
+        <div class="section-title">
+
+            <h2>
+                عمليات هذا الشهر
+            </h2>
+
+        </div>
+
+
+        <div
+            id="transactionList"
+            class="transaction-list"
+        >
+
+            <div class="empty">
+                لا توجد عمليات حتى الآن
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+
+<!-- =====================================================
+     TRANSACTION MODAL
+===================================================== -->
+
+<div
+    id="modal"
+    class="modal"
+>
+
+    <div class="modal-box">
+
+        <button
+            type="button"
+            class="close"
+            onclick="closeModal()"
+        >
+            ×
+        </button>
+
+
+        <h2 id="modalTitle">
+            إضافة عملية
+        </h2>
+
+
+        <form id="transactionForm">
+
+            <input
+                type="hidden"
+                id="transactionType"
+            >
+
+
+            <label id="categoryLabel">
+                التصنيف
+            </label>
+
+
+            <select id="category">
+
+                <option value="طعام">
+                    طعام
+                </option>
+
+                <option value="مواصلات">
+                    مواصلات
+                </option>
+
+                <option value="تسوق">
+                    تسوق
+                </option>
+
+                <option value="فواتير">
+                    فواتير
+                </option>
+
+                <option value="ترفيه">
+                    ترفيه
+                </option>
+
+                <option value="أخرى">
+                    أخرى
+                </option>
+
+            </select>
+
+
+            <label>
+                المبلغ
+            </label>
+
+
+            <input
+                id="amount"
+                type="number"
+                min="1"
+                inputmode="numeric"
+                placeholder="مثلاً 25000"
+                required
+            >
+
+
+            <label>
+                ملاحظة
+            </label>
+
+
+            <input
+                id="note"
+                type="text"
+                placeholder="اختياري"
+            >
+
+
+            <button
+                type="submit"
+                class="submit"
+            >
+                حفظ العملية
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     SETTINGS
+===================================================== -->
+
+<div
+    id="settingsModal"
+    class="modal"
+>
+
+    <div class="modal-box">
+
+        <button
+            type="button"
+            class="close"
+            onclick="closeSettings()"
+        >
+            ×
+        </button>
+
+
+        <h2>
+            الإعدادات
+        </h2>
+
+
+        <p class="settings-description">
+            إدارة بيانات التطبيق
+        </p>
+
+
+        <!-- TOTAL BALANCE -->
+
+        <div class="total-balance-card">
+
+            <span>
+                الرصيد الكلي
+            </span>
+
+
+            <strong id="totalBalance">
+                0
+            </strong>
+
+
+            <small>
+                إجمالي الدخل − إجمالي المصروف
+            </small>
+
+        </div>
+
+
+        <button
+            class="danger-button"
+            type="button"
+            onclick="resetAllData()"
+        >
+            تصفير جميع البيانات
+        </button>
+
+
+        <p class="danger-description">
+            سيتم حذف جميع العمليات وإعادة الرصيد والإحصائيات إلى صفر.
+        </p>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     HISTORY
+===================================================== -->
+
+<div
+    id="historyModal"
+    class="modal"
+>
+
+    <div class="modal-box history-box">
+
+        <button
+            type="button"
+            class="close"
+            onclick="closeHistory()"
+        >
+            ×
+        </button>
+
+
+        <!-- MONTHS LIST -->
+
+        <div
+            id="monthsView"
+            class="months-view"
+        >
+
+            <div class="history-title">
+
+                <h2>
+                    السجل المالي
+                </h2>
+
+                <p>
+                    جميع الأشهر المحفوظة
+                </p>
+
+            </div>
+
+
+            <div
+                id="monthsList"
+                class="months-list"
+            >
+            </div>
+
+        </div>
+
+
+        <!-- MONTH DETAILS -->
+
+        <div
+            id="monthDetails"
+            class="month-details"
+            style="display:none;"
+        >
+
+            <button
+                type="button"
+                class="back-history"
+                onclick="showMonthsList()"
+            >
+                ← كل الأشهر
+            </button>
+
+
+            <div class="month-detail-title">
+
+                <span>
+                    تفاصيل الشهر
+                </span>
+
+
+                <strong id="detailMonth">
+                    —
+                </strong>
+
+            </div>
+
+
+            <div class="history-stats">
+
+                <div>
+
+                    <span>
+                        الدخل
+                    </span>
+
+                    <strong
+                        id="detailIncome"
+                        class="green"
+                    >
+                        0
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <span>
+                        المصروف
+                    </span>
+
+                    <strong
+                        id="detailExpenses"
+                        class="red"
+                    >
+                        0
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <span>
+                        المتبقي
+                    </span>
+
+                    <strong
+                        id="detailRemaining"
+                    >
+                        0
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- CATEGORIES -->
+
+            <div class="category-section">
+
+                <h3>
+                    المصروف حسب التصنيف
+                </h3>
+
+
+                <div
+                    id="categoryBreakdown"
+                    class="category-breakdown"
+                >
+                </div>
+
+            </div>
+
+
+            <!-- TRANSACTIONS -->
+
+            <div class="history-transactions">
+
+                <h3>
+                    العمليات
+                </h3>
+
+
+                <div
+                    id="historyTransactionList"
+                    class="transaction-list"
+                >
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     AI BUTTON
+===================================================== -->
+
+<button
+    type="button"
+    class="ai-fab"
+    onclick="openAIChat(); return false;"
+    aria-label="المساعد الذكي"
+>
+    AI
+</button>
+
+
+
+<!-- =====================================================
+     AI CHAT
+===================================================== -->
+
+<div
+    id="aiModal"
+    class="modal"
+>
+
+    <div class="modal-box ai-box">
+
+        <div class="ai-header">
+
+            <div class="ai-avatar">
+                AI
+            </div>
+
+
+            <div class="ai-title">
+
+                <strong>
+                    مساعد أموالي
+                </strong>
+
+
+                <small>
+
+                    <span class="ai-status"></span>
+
+                    متصل
+
+                </small>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="ai-close"
+                onclick="closeAIChat()"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <div
+            id="aiMessages"
+            class="ai-messages"
+        >
+
+            <div class="ai-message assistant">
+
+                أهلاً بك. أستطيع تحليل رصيدك ودخلك ومصروفاتك وعملياتك المالية.
+
+            </div>
+
+        </div>
+
+
+        <form
+            id="aiForm"
+            class="ai-form"
+        >
+
+            <input
+                id="aiInput"
+                type="text"
+                placeholder="مثلاً: حلل وضعي المالي"
+                autocomplete="off"
+                required
+            >
+
+
+            <button
+                type="submit"
+                class="submit"
+            >
+                إرسال
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+
+<script src="app.js"></script>
+
+</body>
+</html>

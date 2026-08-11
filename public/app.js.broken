@@ -1,0 +1,432 @@
+const balanceEl = document.getElementById("balance");
+const incomeEl = document.getElementById("income");
+const expensesEl = document.getElementById("expenses");
+const transactionList = document.getElementById("transactionList");
+
+const modal = document.getElementById("modal");
+const settingsModal = document.getElementById("settingsModal");
+
+const form = document.getElementById("transactionForm");
+const typeInput = document.getElementById("transactionType");
+const category = document.getElementById("category");
+const categoryLabel = document.getElementById("categoryLabel");
+const modalTitle = document.getElementById("modalTitle");
+
+const incomeButton = document.getElementById("incomeButton");
+const expenseButton = document.getElementById("expenseButton");
+
+const settingsButton = document.getElementById("settingsButton");
+const closeModalButton = document.getElementById("closeModal");
+const closeSettingsButton = document.getElementById("closeSettings");
+const resetButton = document.getElementById("resetButton");
+
+const aiModal = document.getElementById("aiModal");
+const aiForm = document.getElementById("aiForm");
+const aiInput = document.getElementById("aiInput");
+const aiMessages = document.getElementById("aiMessages");
+const aiButton = document.querySelector(".ai-fab");
+
+let currentMonth = new Date().toISOString().slice(0, 7);
+
+function money(value) {
+    return Number(value || 0).toLocaleString("ar-SY");
+}
+
+function escapeHtml(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+async function api(url, options = {}) {
+    const response = await fetch(url, options);
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || "حدث خطأ");
+    }
+
+    return data;
+}
+
+function getMonthName(month) {
+    const [year, monthNumber] = month.split("-");
+
+    const date = new Date(
+        Number(year),
+        Number(monthNumber) - 1,
+        1
+    );
+
+    return date.toLocaleDateString("ar-SY", {
+        month: "long",
+        year: "numeric"
+    });
+}
+
+async function loadData() {
+    try {
+        const stats = await api("/api/stats");
+
+        balanceEl.textContent = money(
+            Number(stats.income) - Number(stats.expenses)
+        );
+
+        incomeEl.textContent = money(stats.income);
+        expensesEl.textContent = money(stats.expenses);
+
+        const transactions = await api(
+            "/api/transactions?month=" + currentMonth
+        );
+
+        renderTransactions(transactions);
+
+        updateMonthTitle();
+
+    } catch (error) {
+        console.error(error);
+        alert("تعذر تحميل البيانات: " + error.message);
+    }
+}
+
+function updateMonthTitle() {
+    const title = document.getElementById("currentMonth");
+
+    if (title) {
+        title.textContent = getMonthName(currentMonth);
+    }
+}
+
+function renderTransactions(transactions) {
+    if (!transactionList) return;
+
+    if (!transactions.length) {
+        transactionList.innerHTML =
+            '<div class="empty">لا توجد عمليات في هذا الشهر</div>';
+        return;
+    }
+
+    transactionList.innerHTML = transactions
+        .slice(0, 100)
+        .map(item => {
+
+            const isIncome = item.type === "income";
+            const sign = isIncome ? "+" : "-";
+
+            const date = new Date(item.created_at)
+                .toLocaleString("ar-SY", {
+                    day: "2-digit",
+                    month: "2-digit",
+                    hour: "2-digit",
+                    minute: "2-digit"
+                });
+
+            return `
+                <div class="transaction">
+
+                    <div class="transaction-info">
+
+                        <strong>
+                            ${escapeHtml(item.category)}
+                        </strong>
+
+                        <small>
+                            ${escapeHtml(item.note || "")}
+                            ${item.note ? " • " : ""}
+                            ${date}
+                        </small>
+
+                    </div>
+
+                    <div class="transaction-amount ${item.type}">
+                        ${sign}${money(item.amount)}
+                    </div>
+
+                </div>
+            `;
+
+        })
+        .join("");
+}
+
+function openTransaction(type) {
+    if (!modal) return;
+
+    typeInput.value = type;
+
+    modalTitle.textContent =
+        type === "income"
+            ? "إضافة دخل"
+            : "إضافة مصروف";
+
+    if (type === "income") {
+
+        categoryLabel.textContent = "مصدر الدخل";
+
+        category.innerHTML = `
+            <option value="راتب">راتب</option>
+            <option value="عمل حر">عمل حر</option>
+            <option value="بيع">بيع</option>
+            <option value="هدية">هدية</option>
+            <option value="تحويل">تحويل</option>
+            <option value="استثمار">استثمار</option>
+            <option value="أخرى">أخرى</option>
+        `;
+
+    } else {
+
+        categoryLabel.textContent = "تصنيف المصروف";
+
+        category.innerHTML = `
+            <option value="طعام">طعام</option>
+            <option value="مواصلات">مواصلات</option>
+            <option value="تسوق">تسوق</option>
+            <option value="فواتير">فواتير</option>
+            <option value="ترفيه">ترفيه</option>
+            <option value="أخرى">أخرى</option>
+        `;
+    }
+
+    modal.classList.add("active");
+
+    document.getElementById("amount").value = "";
+    document.getElementById("note").value = "";
+
+    setTimeout(() => {
+        document.getElementById("amount").focus();
+    }, 100);
+}
+
+function closeTransaction() {
+    if (modal) {
+        modal.classList.remove("active");
+    }
+}
+
+function openSettings() {
+    if (settingsModal) {
+        settingsModal.classList.add("active");
+    }
+}
+
+function closeSettings() {
+    if (settingsModal) {
+        settingsModal.classList.remove("active");
+    }
+}
+
+if (incomeButton) {
+    incomeButton.onclick = () => openTransaction("income");
+}
+
+if (expenseButton) {
+    expenseButton.onclick = () => openTransaction("expense");
+}
+
+if (closeModalButton) {
+    closeModalButton.onclick = closeTransaction;
+}
+
+if (settingsButton) {
+    settingsButton.onclick = openSettings;
+}
+
+if (closeSettingsButton) {
+    closeSettingsButton.onclick = closeSettings;
+}
+
+if (form) {
+    form.onsubmit = async event => {
+
+        event.preventDefault();
+
+        const amount =
+            Number(document.getElementById("amount").value);
+
+        if (!amount || amount <= 0) {
+            alert("أدخل مبلغاً صحيحاً");
+            return;
+        }
+
+        try {
+
+            await api("/api/transactions", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    type: typeInput.value,
+                    amount: amount,
+                    category: category.value,
+                    note: document.getElementById("note").value
+
+                })
+
+            });
+
+            closeTransaction();
+
+            await loadData();
+
+        } catch (error) {
+            alert(error.message);
+        }
+    };
+}
+
+if (resetButton) {
+    resetButton.onclick = async () => {
+
+        if (!confirm("هل تريد تصفير جميع البيانات؟")) {
+            return;
+        }
+
+        if (!confirm("سيتم حذف جميع العمليات نهائياً. هل أنت متأكد؟")) {
+            return;
+        }
+
+        try {
+
+            await api("/api/reset", {
+                method: "DELETE"
+            });
+
+            closeSettings();
+
+            await loadData();
+
+            alert("تم تصفير البيانات بنجاح.");
+
+        } catch (error) {
+            alert(error.message);
+        }
+    };
+}
+
+function openAIChat() {
+    if (!aiModal) return;
+
+    aiModal.classList.add("active");
+
+    if (aiButton) {
+        aiButton.style.display = "none";
+    }
+
+    setTimeout(() => {
+        if (aiInput) {
+            aiInput.focus();
+        }
+    }, 100);
+}
+
+function closeAIChat() {
+    if (!aiModal) return;
+
+    aiModal.classList.remove("active");
+
+    if (aiButton) {
+        aiButton.style.display = "";
+    }
+}
+
+function addAIMessage(text, type) {
+
+    if (!aiMessages) return;
+
+    const message = document.createElement("div");
+
+    message.className =
+        "ai-message " + type;
+
+    message.textContent = text;
+
+    aiMessages.appendChild(message);
+
+    aiMessages.scrollTop =
+        aiMessages.scrollHeight;
+
+    return message;
+}
+
+async function sendAIMessage(event) {
+
+    event.preventDefault();
+
+    const message =
+        aiInput.value.trim();
+
+    if (!message) return;
+
+    addAIMessage(message, "user");
+
+    aiInput.value = "";
+
+    const loading =
+        addAIMessage("أحلل بياناتك...", "assistant");
+
+    try {
+
+        const response = await api("/api/ai", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                message
+            })
+
+        });
+
+        loading.textContent =
+            response.answer || "لم يصل رد من المساعد.";
+
+    } catch (error) {
+
+        loading.textContent =
+            "حدث خطأ: " + error.message;
+
+    }
+
+    aiMessages.scrollTop =
+        aiMessages.scrollHeight;
+}
+
+if (aiButton) {
+    aiButton.onclick = openAIChat;
+}
+
+if (aiForm) {
+    aiForm.onsubmit = sendAIMessage;
+}
+
+if (aiModal) {
+
+    aiModal.addEventListener("click", event => {
+
+        if (event.target === aiModal) {
+            closeAIChat();
+        }
+
+    });
+
+}
+
+window.openAIChat = openAIChat;
+window.closeAIChat = closeAIChat;
+window.openTransaction = openTransaction;
+window.closeModal = closeTransaction;
+window.openSettings = openSettings;
+window.closeSettings = closeSettings;
+
+loadData();
